@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import axios from 'axios';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { route } from 'ziggy-js';
 import BigSuccessAlert from '@/Components/BigSuccessAlert';
 import Alert from '@/Components/Alert';
 import Spinner from '@/Components/Spinner';
 
 export default function StartPrediction() {
+  const { auth } = usePage().props;
+  const userIsDatakinder = auth.user?.access_type === 'DATAKINDER';
   const [triggeredRun, setTriggeredRun] = useState(false);
   const [result, setResult] = useState('');
 
@@ -260,9 +262,11 @@ export default function StartPrediction() {
                       className="rounded border-gray-300"
                     />
                     <span className="capitalize">{t.term_label}</span>
-                    <span className="text-sm text-gray-500">
-                      ({t.valid_student_count} students)
-                    </span>
+                    {userIsDatakinder && (
+                      <span className="text-sm text-gray-500">
+                        ({t.valid_student_count} students)
+                      </span>
+                    )}
                   </label>
                 ))}
               </div>

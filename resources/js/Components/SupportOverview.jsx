@@ -1,8 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { usePage } from '@inertiajs/react';
 import Plot from '@/utils/reactPlotly';
 import axios from 'axios';
 import H2 from '@/Components/H2';
+import HistogramHoverTooltip, {
+  histogramHoverFromEvent,
+} from '@/Components/HistogramHoverTooltip';
 
 // Mock data for fallback
 const mockInferenceData = [
@@ -73,6 +76,16 @@ const mockInferenceData = [
 
 export default function SupportOverview({ setTab, run_id }) {
   const { institution } = usePage().props;
+  const chartRef = useRef(null);
+  const [hover, setHover] = useState(null);
+
+  function handleChartHover(plotlyEvent) {
+    setHover(histogramHoverFromEvent(plotlyEvent, chartRef.current));
+  }
+
+  function handleChartUnhover() {
+    setHover(null);
+  }
   // Only use mock data as initial state in local development
   const isLocalDev =
     window.location.hostname === 'localhost' ||
@@ -211,7 +224,7 @@ export default function SupportOverview({ setTab, run_id }) {
           </div>
         </div>
         {/* Histogram */}
-        <div className="min-w-0 flex-1">
+        <div className="relative min-w-0 flex-1" ref={chartRef}>
           <Plot
             data={[
               {
@@ -230,9 +243,7 @@ export default function SupportOverview({ setTab, run_id }) {
                   ],
                   showscale: false,
                 },
-                hoverinfo: 'skip',
-                hovertemplate:
-                  '<span style="font-weight:bold;font-size:16px">%{y}</span> students have a support score between <span style="font-weight:bold;font-size:16px">%{customdata[0]}</span> and <span style="font-weight:bold;font-size:16px">%{customdata[1]}</span><extra></extra>',
+                hoverinfo: 'none',
                 name: 'Support Score',
               },
               {
@@ -328,19 +339,13 @@ export default function SupportOverview({ setTab, run_id }) {
                   align: 'left',
                 },
               ],
-              hoverlabel: {
-                bgcolor: 'rgba(0,0,0,0.8)',
-                font: {
-                  color: 'white',
-                  size: 16,
-                },
-                align: 'center',
-                bordercolor: 'transparent',
-              },
             }}
             config={{ displayModeBar: false, responsive: true }}
             style={{ width: '100%', height: 440 }}
+            onHover={handleChartHover}
+            onUnhover={handleChartUnhover}
           />
+          <HistogramHoverTooltip hover={hover} />
         </div>
       </div>
     </div>

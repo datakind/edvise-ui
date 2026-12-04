@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Head, useForm, router } from '@inertiajs/react';
 import { route } from 'ziggy-js';
+import debounce from 'lodash/debounce';
 import AppLayout from '@/Layouts/AppLayout';
 import InputError from '@/Components/Modals/InputError';
 import TextInput from '@/Components/Fields/TextInput';
 import { ExclamationCircleIcon } from '@heroicons/react/16/solid';
+import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { fetchAllInstitutions } from '@/utils/institutions';
 
 export default function Invites({ invites, filters = {} }) {
@@ -51,12 +53,39 @@ export default function Invites({ invites, filters = {} }) {
     }
   }, [filters?.per_page]);
 
+  const [search, setSearch] = useState(filters.search ?? '');
+
+  // Filter as the user types; a new search starts back on page 1.
+  const debouncedSearch = useMemo(
+    () =>
+      debounce((value, rowsPerPage) => {
+        router.get(
+          route('admin.invites'),
+          { search: value.trim() || undefined, per_page: rowsPerPage },
+          {
+            only: ['invites', 'filters'],
+            preserveScroll: true,
+            preserveState: true,
+            replace: true,
+          },
+        );
+      }, 300),
+    [],
+  );
+
+  useEffect(() => () => debouncedSearch.cancel(), [debouncedSearch]);
+
+  const handleSearchChange = event => {
+    setSearch(event.target.value);
+    debouncedSearch(event.target.value, perPage);
+  };
+
   const handlePerPageChange = event => {
     const value = event.target.value;
     setPerPage(value);
     router.get(
       route('admin.invites'),
-      { per_page: value },
+      { per_page: value, search: filters.search || undefined },
       { preserveScroll: true, preserveState: true },
     );
   };
@@ -68,7 +97,11 @@ export default function Invites({ invites, filters = {} }) {
     const targetPage = Math.max(1, Math.min(page, invites.last_page ?? 1));
     router.get(
       route('admin.invites'),
-      { page: targetPage, per_page: perPage },
+      {
+        page: targetPage,
+        per_page: perPage,
+        search: filters.search || undefined,
+      },
       { preserveScroll: true, preserveState: true },
     );
   };
@@ -357,7 +390,18 @@ export default function Invites({ invites, filters = {} }) {
                   <h2 className="text-lg font-semibold text-gray-700">
                     Invites
                   </h2>
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                  <div className="flex flex-col gap-2 text-sm text-gray-600 sm:flex-row sm:items-center sm:gap-4">
+                    <div className="relative sm:w-80 sm:shrink-0">
+                      <MagnifyingGlassIcon className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-gray-500" />
+                      <input
+                        type="search"
+                        value={search}
+                        onChange={handleSearchChange}
+                        placeholder="Search Users"
+                        aria-label="Search invites by email"
+                        className="pl-11!"
+                      />
+                    </div>
                     <span>Rows per page:</span>
                     <select
                       value={perPage}
@@ -582,7 +626,9 @@ export default function Invites({ invites, filters = {} }) {
 
               {invites.data.length === 0 && (
                 <div className="py-8 text-center text-gray-500">
-                  No invites found.
+                  {filters.search
+                    ? `No invites match "${filters.search}".`
+                    : 'No invites found.'}
                 </div>
               )}
             </div>

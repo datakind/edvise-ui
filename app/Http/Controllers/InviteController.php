@@ -263,7 +263,10 @@ class InviteController extends Controller
             }
         }
 
+        $search = trim($request->string('search')->value());
+
         $invites = Invite::with('invitedBy')
+            ->when($search !== '', fn ($query) => $query->where('email', 'like', '%'.$search.'%'))
             ->orderBy('created_at', 'desc')
             ->paginate($perPage)
             ->withQueryString();
@@ -272,6 +275,7 @@ class InviteController extends Controller
             'invites' => $invites,
             'filters' => [
                 'per_page' => $perPageParam,
+                'search' => $search,
             ],
         ]);
     }

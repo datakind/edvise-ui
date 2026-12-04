@@ -302,10 +302,26 @@ const createHorizontalStackedBarOption = ({ xAxisName, termChartData }) => {
 };
 
 // Degree types donut – API returns degree_types: { total, degrees: [{ count, percentage, name }] }
+// Donut sits in a fixed-size area at the top and the legend gets its own rows
+// below it, so long or many degree names never overlap the donut or its labels.
+const DEGREE_DONUT_AREA_PX = 320;
+const DEGREE_LEGEND_ROW_PX = 24;
+const degreeTypesChartHeight = edaData =>
+  DEGREE_DONUT_AREA_PX +
+  (edaData.degree_types?.degrees?.length ?? 0) * DEGREE_LEGEND_ROW_PX +
+  16;
+
 const degreeTypesOptions = edaData => {
   const { total = 0, degrees: items = [] } = edaData.degree_types ?? {};
   return {
     ...baseEChartsConfig,
+    legend: {
+      ...baseEChartsConfig.legend,
+      orient: 'vertical',
+      top: DEGREE_DONUT_AREA_PX,
+      left: 'center',
+      itemGap: DEGREE_LEGEND_ROW_PX - 14,
+    },
     tooltip: {
       trigger: 'item',
       formatter: params => {
@@ -318,8 +334,8 @@ const degreeTypesOptions = edaData => {
       {
         name: 'Degree Types',
         type: 'pie',
-        radius: ['40%', '70%'],
-        center: ['50%', '45%'],
+        radius: [70, 120],
+        center: ['50%', DEGREE_DONUT_AREA_PX / 2],
         label: {
           show: true,
           fontSize: 14,
@@ -957,7 +973,13 @@ export default function EdaDashboard({
                     title="Most Common Degree Types"
                     description="The following is a breakdown of degree types being sought by the student body."
                   >
-                    <EChart option={degreeTypesOptions(edaData)} />
+                    <EChart
+                      option={degreeTypesOptions(edaData)}
+                      style={{
+                        height: `${degreeTypesChartHeight(edaData)}px`,
+                        width: '100%',
+                      }}
+                    />
                   </Card>
                 )}
                 {edaData?.enrollment_type_by_intensity && (

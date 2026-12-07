@@ -73,7 +73,7 @@ class ApiController extends Controller
 
     // Constructs a query for Datakinder cases that does not retrieve institution info.
     /**
-     * @param  array<mixed>|null  $req_body
+     * @param  array<int<0, max>|string, mixed>|null  $req_body
      */
     public function constructDatakinderRequest(Request $request, string $url_piece, string $method, ?array $req_body): JsonResponse|HttpClientResponse
     {
@@ -150,7 +150,7 @@ class ApiController extends Controller
             return response()->json($emails_list, 200);
         }
 
-        return ApiController::constructDatakinderRequest($request, '/datakinders', 'POST', $emails_list);
+        return ApiController::constructDatakinderRequest($request, '/datakinders', 'POST', array_values($emails_list));
     }
 
     public function createInstApi(Request $request): JsonResponse|HttpClientResponse
@@ -282,7 +282,7 @@ class ApiController extends Controller
         $http = Http::withHeaders($headers)->timeout(self::institutionBackendTimeoutSeconds($url_piece));
         $resp = null;
         if ($method == 'GET') {
-            $resp = $http->get($url, $request->query());
+            $resp = $http->get($url, $request->query->all());
         } elseif ($method == 'POST') {
             if ($req_body == null) {
                 $resp = $http->post($url);

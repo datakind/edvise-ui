@@ -8,6 +8,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 class VerifyDatakinder
 {
+    /**
+     * @param  Closure(Request): Response  $next
+     */
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->user() && $request->user()->access_type === 'DATAKINDER') {

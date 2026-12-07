@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -29,7 +30,7 @@ class EdaDashboardTest extends TestCase
 
         $response->assertOk();
         $response->assertInertia(fn (Assert $page) => $page->component('EdaDashboard'));
-        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/institutions/'.$user->inst_id));
+        Http::assertSent(fn (Request $request) => str_ends_with($request->url(), '/institutions/'.$user->inst_id));
     }
 
     public function test_non_pdp_school_user_is_sent_home(): void
@@ -71,7 +72,7 @@ class EdaDashboardTest extends TestCase
     private function fakeInstitution(string $instId, ?string $pdpId, bool $withBatch): void
     {
         config(['services.backend.url' => 'http://backend.test']);
-        Http::fake(function ($request) use ($instId, $pdpId, $withBatch) {
+        Http::fake(function (Request $request) use ($instId, $pdpId, $withBatch) {
             if (str_ends_with($request->url(), '/institutions/'.$instId)) {
                 return Http::response([
                     'inst_id' => $instId,

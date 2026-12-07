@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -22,7 +23,7 @@ class ModelRunsTest extends TestCase
         $jwtPayload = rtrim(strtr(base64_encode(json_encode(['exp' => time() + 3600], JSON_THROW_ON_ERROR)), '+/', '-_'), '=');
         $jwt = 'eyJhbGciOiJub25lIn0.'.$jwtPayload.'.x';
 
-        Http::fake(function ($request) use ($known) {
+        Http::fake(function (Request $request) use ($known) {
             if (str_contains($request->url(), '/models/') && str_ends_with($request->url(), '/runs')) {
                 return Http::response([
                     [

@@ -40,12 +40,15 @@ class TwoFactorAuthenticationSettingsTest extends TestCase
         $this->post('/user/two-factor-authentication');
         $this->post('/user/two-factor-recovery-codes');
 
+        /** @var list<string> $oldCodes */
         $oldCodes = $user->refresh()->recoveryCodes();
 
         $this->post('/user/two-factor-recovery-codes');
 
         $this->assertCount(8, $oldCodes);
-        $this->assertCount(8, array_diff($oldCodes, $user->refresh()->recoveryCodes()));
+        /** @var list<string> $newCodes */
+        $newCodes = $user->refresh()->recoveryCodes();
+        $this->assertCount(8, array_diff($oldCodes, $newCodes));
     }
 
     public function test_two_factor_authentication_can_be_disabled(): void

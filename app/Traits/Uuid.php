@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 trait Uuid
@@ -9,8 +10,8 @@ trait Uuid
     protected static function boot()
     {
         parent::boot();
-        static::creating(function ($model) {
-            $model->id = str_replace('-', '', (string) Str::uuid());
+        static::creating(function (Model $model) {
+            $model->setAttribute('id', str_replace('-', '', (string) Str::uuid()));
         });
     }
 

@@ -179,6 +179,10 @@ export default function DataDictionary({
   const [sortField, setSortField] = useState('readable_feature_name');
   const [sortDirection, setSortDirection] = useState('asc');
   const [loading, setLoading] = useState(false);
+  // Results include up to 10 top indicators, capped at the model's indicator count.
+  const featureCount = Array.isArray(features) ? features.length : 0;
+  const topIndicatorCount =
+    selectedModel && featureCount > 0 ? Math.min(10, featureCount) : 10;
 
   const filteredAndSortedFeatures = (Array.isArray(features) ? features : [])
     .filter(
@@ -300,30 +304,14 @@ export default function DataDictionary({
                         </tr>
                         <tr className="border-b border-[#e5e7eb]">
                           <td className="border border-[#e5e7eb] p-3 text-base font-medium whitespace-nowrap">
-                            Support Needed
+                            Indicator Name (1-{topIndicatorCount})
                           </td>
                           <td className="border border-[#e5e7eb] p-3 text-base font-light">
-                            A binary indicator of whether or not a student is in
-                            need of support
-                          </td>
-                          <td className="border border-[#e5e7eb] p-3 text-base font-light">
-                            There are two possible values for this field:
-                            <ul className="list-disc pl-5">
-                              <li>0 = less likely to be in need of support</li>
-                              <li>1 = more likely to be in need of support</li>
-                            </ul>
-                          </td>
-                        </tr>
-                        <tr className="border-b border-[#e5e7eb]">
-                          <td className="border border-[#e5e7eb] p-3 text-base font-medium whitespace-nowrap">
-                            Feature Name (1-5)
-                          </td>
-                          <td className="border border-[#e5e7eb] p-3 text-base font-light">
-                            There are five columns that provide the top 5
-                            indicators impacting the support score for each
-                            student, in order of decreasing importance for the
-                            student (the most important indicator is at the
-                            top).
+                            There are up to {topIndicatorCount} columns that
+                            provide the top {topIndicatorCount} indicators
+                            impacting the support score for each student, in
+                            order of decreasing importance for the student (the
+                            most important indicator is at the top).
                           </td>
                           <td className="border border-[#e5e7eb] p-3 text-base font-light">
                             The values will be strings describing the
@@ -334,7 +322,7 @@ export default function DataDictionary({
                         </tr>
                         <tr className="border-b border-[#e5e7eb]">
                           <td className="border border-[#e5e7eb] p-3 text-base font-medium whitespace-nowrap">
-                            Feature Value (1-5)
+                            Indicator Value (1-{topIndicatorCount})
                           </td>
                           <td className="border border-[#e5e7eb] p-3 text-base font-light">
                             The value of the specified indicator for the
@@ -348,7 +336,7 @@ export default function DataDictionary({
                         </tr>
                         <tr className="border-b border-[#e5e7eb]">
                           <td className="border border-[#e5e7eb] p-3 text-base font-medium whitespace-nowrap">
-                            Feature Importance (1-5)
+                            Indicator Importance (1-{topIndicatorCount})
                           </td>
                           <td className="border border-[#e5e7eb] p-3 text-base font-light">
                             The degree to which this particular indicator

@@ -25,7 +25,9 @@ class DemoRequestController extends Controller
         }
 
         try {
-            Mail::send(new DemoRequest($request->all()));
+            /** @var array<string, mixed> $formData */
+            $formData = $request->all();
+            Mail::send(new DemoRequest($formData));
 
             return back()->with('success', 'Thank you! Your request was submitted successfully.');
         } catch (\Exception $e) {

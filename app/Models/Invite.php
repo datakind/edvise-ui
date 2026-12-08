@@ -121,7 +121,7 @@ class Invite extends Model
     {
         parent::boot();
 
-        static::creating(function ($invite) {
+        static::creating(function (Invite $invite) {
             if (empty($invite->invite_code)) {
                 $invite->invite_code = static::generateInviteCode();
             }

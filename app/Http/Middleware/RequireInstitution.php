@@ -26,6 +26,9 @@ class RequireInstitution
         'admin.invites.*',
     ];
 
+    /**
+     * @param  Closure(Request): Response  $next
+     */
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->user()) {

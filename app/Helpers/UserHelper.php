@@ -31,14 +31,11 @@ class UserHelper
      */
     public static function getNames(array $user_uuids): array|false
     {
-        $users = DB::table('users')->whereIn('id', $user_uuids)
-            ->get();
-        if (count($users) == 0) {
+        $result = DB::table('users')->whereIn('id', $user_uuids)
+            ->pluck('name', 'id')
+            ->all();
+        if (count($result) == 0) {
             return false;
-        }
-        $result = [];
-        foreach ($users as $u) {
-            $result[$u->id] = $u->name;
         }
 
         return $result;

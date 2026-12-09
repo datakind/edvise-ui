@@ -117,6 +117,7 @@ Route::middleware('auth.app')->group(function () {
     Route::get('/institutions/{inst_id}/training/model-cards/{model_run_id}', [ApiController::class, 'downloadModelCard']);
     Route::get('/institutions/{inst_id}/inference/top-features/{run_id}', [ApiController::class, 'getTopFeatures']);
     Route::get('/institutions/{inst_id}/inference/features-boxplot-stat/{run_id}', [ApiController::class, 'getFeaturesBoxplotStat']);
+    Route::get('/institutions/{inst_id}/inference/feature-heatmap/{run_id}', [ApiController::class, 'getFeatureHeatmap']);
     Route::get('/view-input-data', [ApiController::class, 'viewInputData']);
     Route::get('/view-uploaded-data', [ApiController::class, 'viewUploadedData']);
     Route::get('/view-output-data', [ApiController::class, 'viewOutputData']);

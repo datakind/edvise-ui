@@ -13,6 +13,8 @@ import InterpretChart from '../Components/InterpretChart';
 import FeatureValue from '../Components/FeatureValue';
 import BoxWhiskerPlot from '../Components/BoxWhiskerPlot';
 import InterpretChartSimple from '../Components/InterpretChartSimple';
+import IndicatorFrequencyHeatmap from '@/Components/IndicatorFrequencyHeatmap';
+import MostCommonIndicators from '@/Components/MostCommonIndicators';
 import PageHeading from '@/Components/PageHeading';
 import H2 from '@/Components/H2';
 import '../../css/landing.css';
@@ -467,6 +469,18 @@ function ModelResultsOverview({
                       help!
                     </div>
                   </div>
+                </div>
+                <div className="mt-8">
+                  <IndicatorFrequencyHeatmap
+                    instId={institution?.inst_id}
+                    runId={job_run_id}
+                  />
+                </div>
+                <div className="mt-8">
+                  <MostCommonIndicators
+                    instId={institution?.inst_id}
+                    runId={job_run_id}
+                  />
                 </div>
               </TabPanel>
               <TabPanel>

@@ -39,7 +39,7 @@ class FeatureHeatmapTest extends TestCase
 
         $response->assertOk();
         $response->assertJsonPath('rows.0.indicator', 'GPA');
-        Http::assertSent(fn (Request $request) => str_contains($request->url(), '/institutions/'.$user->inst_id.'/inference/feature-heatmap/123')
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), 'institutions/'.$user->inst_id.'/inference/feature-heatmap/123')
             && $request['min_score'] === '0.5'
             && $request['top_n'] === '5');
     }

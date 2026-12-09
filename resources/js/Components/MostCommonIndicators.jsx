@@ -61,26 +61,26 @@ export default function MostCommonIndicators({ instId, runId }) {
           Filter By
         </span>
         <select
-          aria-label="Min Score"
+          aria-label="Min Support Score"
           className={selectClass}
           value={draft.minScore}
           onChange={e => setDraftField('minScore', e.target.value)}
         >
           {SCORE_OPTIONS.map(score => (
             <option key={score} value={score}>
-              Min Score: {score.toFixed(1)}
+              Min Support Score: {score.toFixed(1)}
             </option>
           ))}
         </select>
         <select
-          aria-label="Max Score"
+          aria-label="Max Support Score"
           className={selectClass}
           value={draft.maxScore}
           onChange={e => setDraftField('maxScore', e.target.value)}
         >
           {SCORE_OPTIONS.map(score => (
             <option key={score} value={score}>
-              Max Score: {score.toFixed(1)}
+              Max Support Score: {score.toFixed(1)}
             </option>
           ))}
         </select>
@@ -128,7 +128,7 @@ export default function MostCommonIndicators({ instId, runId }) {
       </div>
       {invalidRange && (
         <div className="-mt-4 mb-4 text-sm text-red-700">
-          Min score can&apos;t be higher than max score.
+          Min support score can&apos;t be higher than max support score.
         </div>
       )}
 

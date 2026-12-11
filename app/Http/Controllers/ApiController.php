@@ -1049,6 +1049,13 @@ class ApiController extends Controller
         return $result;
     }
 
+    // Gets indicator x rank frequency counts for the heat map and bar chart.
+    // Forwards min_score, max_score and top_n query params to the backend.
+    public function getFeatureHeatmap(Request $request, string $inst_id, string $run_id): JsonResponse|HttpClientResponse
+    {
+        return ApiController::constructInstRequest($request, '/inference/feature-heatmap/'.$run_id, 'GET', null);
+    }
+
     // Gets features boxplot statistics for a given run and feature
     public function getFeaturesBoxplotStat(Request $request, string $inst_id, string $run_id): JsonResponse|HttpClientResponse
     {
